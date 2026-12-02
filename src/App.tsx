@@ -193,6 +193,62 @@ export default function App() {
     setIsSampleData(false);
   };
 
+  const handleImportLogs = (
+    rows: Omit<FuelLog, 'id' | 'createdAt' | 'vehicleId'>[],
+    mode: 'append' | 'replace'
+  ): number => {
+    const baseTime = Date.now();
+    const buildLog = (
+      row: Omit<FuelLog, 'id' | 'createdAt' | 'vehicleId'>,
+      idx: number
+    ): FuelLog => ({
+      ...row,
+      vehicleId: activeVehicle.id,
+      id: `log-imp-${baseTime}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: baseTime + idx,
+    });
+
+    if (mode === 'replace') {
+      const imported = rows.map(buildLog);
+      setLogs((prev) => [
+        ...prev.filter((l) => l.vehicleId !== activeVehicle.id),
+        ...imported,
+      ]);
+      setIsSampleData(false);
+      if (imported.length > 0) {
+        const latestMonth = [...imported]
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .pop()?.date.slice(0, 7);
+        if (latestMonth) setSelectedMonth(latestMonth);
+      }
+      return imported.length;
+    }
+
+    const existingKeys = new Set(
+      vehicleLogs.map(
+        (l) => `${l.date}|${l.odometer.toFixed(1)}|${Math.round(l.totalPrice)}`
+      )
+    );
+    const toAdd: FuelLog[] = [];
+    rows.forEach((row, idx) => {
+      const key = `${row.date}|${row.odometer.toFixed(1)}|${Math.round(row.totalPrice)}`;
+      if (!existingKeys.has(key)) {
+        existingKeys.add(key);
+        toAdd.push(buildLog(row, idx));
+      }
+    });
+
+    if (toAdd.length > 0) {
+      setLogs((prev) => [...prev, ...toAdd]);
+      setIsSampleData(false);
+      const latestMonth = [...toAdd]
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .pop()?.date.slice(0, 7);
+      if (latestMonth) setSelectedMonth(latestMonth);
+    }
+    return toAdd.length;
+  };
+
   const handleAddVehicle = (v: Omit<Vehicle, 'id'>) => {
     const newVehicle: Vehicle = {
       ...v,
@@ -729,9 +785,12 @@ export default function App() {
           <FuelHistoryList
             logs={enrichedLogs}
             availableMonths={availableMonths}
+            vehicleName={activeVehicle.name}
+            defaultFuelType={activeVehicle.defaultFuelType}
             onEdit={openEditSheet}
             onDelete={handleDeleteLog}
             onAddNew={openAddSheet}
+            onImportLogs={handleImportLogs}
           />
         )}
       </main>
