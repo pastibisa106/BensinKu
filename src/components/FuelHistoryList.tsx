@@ -2,9 +2,11 @@ import React, { useMemo, useState } from 'react';
 import { Fuel, Pencil, Trash2, Search } from 'lucide-react';
 import {
   formatDateID,
+  formatDistanceID,
   formatIDR,
   formatMonthLabel,
   formatNumberID,
+  formatOdometerID,
 } from '../utils/fuelCalculations';
 import type { FuelLog, FuelLogWithMetrics } from '../types/fuel';
 
@@ -142,11 +144,11 @@ export const FuelHistoryList: React.FC<FuelHistoryListProps> = ({
                       <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 font-mono-num">
                         <span>{formatNumberID(log.liters, 2)} L</span>
                         <span aria-hidden="true">·</span>
-                        <span>Odo {log.odometer.toLocaleString('id-ID')} km</span>
+                        <span>Odo {formatOdometerID(log.odometer)} km</span>
                         {log.distanceFromPrevKm !== null && log.distanceFromPrevKm > 0 && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span>+{log.distanceFromPrevKm.toLocaleString('id-ID')} km</span>
+                            <span>+{formatDistanceID(log.distanceFromPrevKm)} km</span>
                           </>
                         )}
                       </div>

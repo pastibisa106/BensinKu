@@ -18,8 +18,10 @@ import {
   enrichFuelLogs,
   exportLogsToCSV,
   formatDateID,
+  formatDistanceID,
   formatIDR,
   formatNumberID,
+  formatOdometerID,
   getAvailableMonths,
   getTodayISO,
 } from './utils/fuelCalculations';
@@ -435,11 +437,11 @@ export default function App() {
                 </div>
                 <div className="mt-1.5 text-xl sm:text-2xl font-bold font-mono-num text-slate-900 dark:text-slate-100">
                   {overallStats.latestOdometer > 0
-                    ? `${overallStats.latestOdometer.toLocaleString('id-ID')} km`
+                    ? `${formatOdometerID(overallStats.latestOdometer)} km`
                     : '—'}
                 </div>
                 <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 font-mono-num">
-                  Total jarak: {overallStats.totalDistanceKm.toLocaleString('id-ID')} km
+                  Total jarak: {formatDistanceID(overallStats.totalDistanceKm)} km
                 </div>
               </div>
             </section>
@@ -526,7 +528,7 @@ export default function App() {
                               </div>
                               <div className="text-xs text-slate-500 dark:text-slate-400 font-mono-num">
                                 {formatNumberID(log.liters, 2)} L · Odo{' '}
-                                {log.odometer.toLocaleString('id-ID')} km
+                                {formatOdometerID(log.odometer)} km
                               </div>
                             </div>
                           </div>
@@ -610,7 +612,7 @@ export default function App() {
                             {formatNumberID(m.totalLiters, 1)} L
                           </td>
                           <td className="py-3 px-3 text-right font-mono-num text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                            {m.totalDistanceKm.toLocaleString('id-ID')} km
+                            {formatDistanceID(m.totalDistanceKm)} km
                           </td>
                           <td className="py-3 px-4 sm:px-5 text-right font-mono-num font-semibold text-teal-700 dark:text-teal-400 whitespace-nowrap">
                             {m.avgKmPerLiter !== null
@@ -675,7 +677,7 @@ export default function App() {
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Dihitung dari {overallStats.fillCount} pengisian sejauh{' '}
-                {overallStats.totalDistanceKm.toLocaleString('id-ID')} km
+                {formatDistanceID(overallStats.totalDistanceKm)} km
               </p>
 
               <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">

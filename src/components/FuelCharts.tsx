@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   computeDailySeriesForMonth,
   formatDateID,
+  formatDistanceID,
   formatIDR,
   formatNumberID,
 } from '../utils/fuelCalculations';
@@ -150,7 +151,7 @@ export const MonthlySpendingChart: React.FC<MonthlySpendingChartProps> = ({
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono-num">
             <span>{formatNumberID(activeItem.totalLiters, 1)} L</span>
             <span aria-hidden="true">·</span>
-            <span>{activeItem.totalDistanceKm.toLocaleString('id-ID')} km</span>
+            <span>{formatDistanceID(activeItem.totalDistanceKm)} km</span>
             <span aria-hidden="true">·</span>
             <span>{activeItem.fillCount}x isi</span>
           </div>

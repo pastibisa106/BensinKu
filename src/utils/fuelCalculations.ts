@@ -2,8 +2,14 @@ import type {
   DailyChartPoint,
   FuelLog,
   FuelLogWithMetrics,
+  FuelType,
   MonthlyRecap,
 } from '../types/fuel';
+
+export const FIXED_FUEL_PRICES: Partial<Record<FuelType, number>> = {
+  Pertalite: 10000,
+  Pertamax: 15950,
+};
 
 const MONTH_NAMES_ID = [
   'Januari',
@@ -58,6 +64,22 @@ export function formatNumberID(value: number, decimals = 1): string {
   return value.toLocaleString('id-ID', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
+  });
+}
+
+export function formatOdometerID(value: number): string {
+  if (!Number.isFinite(value)) return '0,0';
+  return value.toLocaleString('id-ID', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+}
+
+export function formatDistanceID(value: number): string {
+  if (!Number.isFinite(value)) return '0';
+  return value.toLocaleString('id-ID', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
   });
 }
 
@@ -116,7 +138,7 @@ export function enrichFuelLogs(rawLogs: FuelLog[]): FuelLogWithMetrics[] {
     let dailyCostFromPrev: number | null = null;
 
     if (prevLog && log.odometer >= prevLog.odometer) {
-      distanceFromPrevKm = log.odometer - prevLog.odometer;
+      distanceFromPrevKm = Math.round((log.odometer - prevLog.odometer) * 10) / 10;
       const rawDays = diffDays(prevLog.date, log.date);
       daysFromPrev = Math.max(1, rawDays);
       dailyCostFromPrev = log.totalPrice / daysFromPrev;
@@ -132,7 +154,7 @@ export function enrichFuelLogs(rawLogs: FuelLog[]): FuelLogWithMetrics[] {
 
     if (log.isFullTank) {
       if (lastFullLog && log.odometer > lastFullLog.odometer) {
-        const dist = log.odometer - lastFullLog.odometer;
+        const dist = Math.round((log.odometer - lastFullLog.odometer) * 10) / 10;
         const totLiters = pendingLiters + log.liters;
         const totCost = pendingCost + log.totalPrice;
         if (totLiters > 0 && dist > 0) {
@@ -210,10 +232,10 @@ export function computeMonthlyRecap(
   const fillCount = monthLogs.length;
   const avgPricePerLiter = totalLiters > 0 ? totalSpent / totalLiters : 0;
 
-  const totalDistanceKm = monthLogs.reduce(
-    (sum, l) => sum + (l.distanceFromPrevKm ?? 0),
-    0
-  );
+  const totalDistanceKm =
+    Math.round(
+      monthLogs.reduce((sum, l) => sum + (l.distanceFromPrevKm ?? 0), 0) * 10
+    ) / 10;
 
   let validSegDist = 0;
   let validSegLiters = 0;
@@ -286,7 +308,11 @@ export function computeOverallStats(enrichedLogs: FuelLogWithMetrics[]) {
     enrichedLogs.length >= 2
       ? Math.max(
           0,
-          enrichedLogs[enrichedLogs.length - 1].odometer - enrichedLogs[0].odometer
+          Math.round(
+            (enrichedLogs[enrichedLogs.length - 1].odometer -
+              enrichedLogs[0].odometer) *
+              10
+          ) / 10
         )
       : 0;
 
@@ -418,8 +444,8 @@ export function exportLogsToCSV(logs: FuelLogWithMetrics[], vehicleName: string)
     l.date,
     `"${vehicleName.replace(/"/g, '""')}"`,
     l.fuelType,
-    l.odometer,
-    l.distanceFromPrevKm ?? '',
+    l.odometer.toFixed(1),
+    l.distanceFromPrevKm !== null ? l.distanceFromPrevKm.toFixed(1) : '',
     l.liters.toFixed(2),
     Math.round(l.totalPrice),
     Math.round(l.pricePerLiter),

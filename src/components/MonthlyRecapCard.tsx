@@ -7,7 +7,12 @@ import {
   TrendingUp,
   Minus,
 } from 'lucide-react';
-import { formatIDR, formatNumberID } from '../utils/fuelCalculations';
+import {
+  formatDistanceID,
+  formatIDR,
+  formatNumberID,
+  formatOdometerID,
+} from '../utils/fuelCalculations';
 import type { MonthlyRecap } from '../types/fuel';
 
 interface MonthlyRecapCardProps {
@@ -173,7 +178,7 @@ export const MonthlyRecapCard: React.FC<MonthlyRecapCardProps> = ({
               : '—'}
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono-num mt-0.5">
-            Jarak: {recap.totalDistanceKm.toLocaleString('id-ID')} km
+            Jarak: {formatDistanceID(recap.totalDistanceKm)} km
           </div>
         </div>
 
@@ -209,12 +214,12 @@ export const MonthlyRecapCard: React.FC<MonthlyRecapCardProps> = ({
           </div>
           <div className="mt-1 text-lg font-bold font-mono-num text-slate-900 dark:text-slate-100">
             {recap.maxOdometer !== null
-              ? `${recap.maxOdometer.toLocaleString('id-ID')} km`
+              ? `${formatOdometerID(recap.maxOdometer)} km`
               : '—'}
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono-num mt-0.5">
             {recap.minOdometer !== null && recap.maxOdometer !== null
-              ? `Awal ${recap.minOdometer.toLocaleString('id-ID')} km`
+              ? `Awal ${formatOdometerID(recap.minOdometer)} km`
               : 'Belum ada odometer'}
           </div>
         </div>
